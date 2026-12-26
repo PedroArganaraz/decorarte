@@ -1,10 +1,11 @@
 import Link from "next/link"
 import FormularioVenta from "@/components/ventas/FormularioVenta"
+import estilos from "@/components/ventas/ventas.module.css"
 
 export default function PaginaNuevaVenta() {
   return (
-    <div style={{ padding: "32px", minHeight: "100vh", backgroundColor: "var(--color-fondo)" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "28px" }}>
+    <div className={estilos.pagina}>
+      <div className={estilos.encabezadoPagina}>
         <div>
           <h1 style={{
             fontFamily: "'Cormorant Garamond', serif",
@@ -41,6 +42,8 @@ export default function PaginaNuevaVenta() {
             textDecoration: "none",
             display: "inline-block",
             borderRadius: 0,
+            whiteSpace: "nowrap",
+            flexShrink: 0,
           }}
         >
           ← Volver

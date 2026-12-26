@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useRef } from "react"
 import { ESTADO_COLORES } from "./HistorialVentas"
+import estilos from "./ventas.module.css"
 
 interface ProductoBuscado {
   id: string
@@ -246,21 +247,12 @@ export default function FormularioVenta() {
   }
 
   return (
-    <div style={{
-      display: "grid",
-      gridTemplateColumns: "1fr 360px",
-      gap: "24px",
-      alignItems: "start",
-    }}>
+    <div className={estilos.formulario}>
       {/* COLUMNA IZQUIERDA: búsqueda + carrito */}
-      <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
+      <div className={estilos.columnaProductos}>
 
         {/* Buscador de productos */}
-        <div style={{
-          backgroundColor: "var(--color-card)",
-          border: "0.5px solid var(--color-borde)",
-          padding: "24px",
-        }}>
+        <div className={estilos.tarjeta}>
           <p style={{
             fontSize: "9px",
             fontWeight: 500,
@@ -413,11 +405,7 @@ export default function FormularioVenta() {
         </div>
 
         {/* Carrito */}
-        <div style={{
-          backgroundColor: "var(--color-card)",
-          border: "0.5px solid var(--color-borde)",
-          padding: "24px",
-        }}>
+        <div className={estilos.tarjeta}>
           <p style={{
             fontSize: "9px",
             fontWeight: 500,
@@ -443,14 +431,7 @@ export default function FormularioVenta() {
               {carrito.map((item) => (
                 <div
                   key={item.productoId}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "12px",
-                    paddingBottom: "14px",
-                    marginBottom: "14px",
-                    borderBottom: "0.5px solid var(--color-borde)",
-                  }}
+                  className={estilos.itemCarrito}
                 >
                   {item.imagen ? (
                     <img
@@ -473,7 +454,7 @@ export default function FormularioVenta() {
                     }} />
                   )}
 
-                  <div style={{ flex: 1 }}>
+                  <div className={estilos.itemNombre}>
                     <p style={{
                       fontSize: "13px",
                       fontFamily: "'Cormorant Garamond', serif",
@@ -503,7 +484,7 @@ export default function FormularioVenta() {
                     )}
                   </div>
 
-                  <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                  <div className={estilos.itemCantidad} style={{ display: "flex", alignItems: "center", gap: "4px" }}>
                     <button
                       onClick={() => cambiarCantidad(item.productoId, -1)}
                       style={{
@@ -553,7 +534,7 @@ export default function FormularioVenta() {
                     </button>
                   </div>
 
-                  <div style={{
+                  <div className={estilos.itemSubtotal} style={{
                     minWidth: "72px",
                     textAlign: "right",
                     fontSize: "13px",
@@ -617,10 +598,7 @@ export default function FormularioVenta() {
       </div>
 
       {/* COLUMNA DERECHA: formulario */}
-      <div style={{
-        backgroundColor: "var(--color-card)",
-        border: "0.5px solid var(--color-borde)",
-        padding: "24px",
+      <div className={estilos.tarjeta} style={{
         display: "flex",
         flexDirection: "column",
         gap: "20px",
@@ -781,6 +759,7 @@ export default function FormularioVenta() {
                   type="text"
                   inputMode="decimal"
                   autoComplete="off"
+                  className="campo-grande"
                   value={montoRecibido}
                   onChange={(e) => setMontoRecibido(e.target.value)}
                   placeholder="0"

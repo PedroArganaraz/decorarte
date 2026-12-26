@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import estilos from "./ventas.module.css"
 
 export interface MovimientoCaja {
   id: string
@@ -120,7 +121,7 @@ export default function ModalMovimientoCaja({ movimiento, onCerrar, onGuardado }
           cursor: "pointer",
         }}
       />
-      <div style={{
+      <div className={estilos.modal} style={{
         position: "fixed",
         top: "50%",
         left: "50%",
@@ -134,11 +135,10 @@ export default function ModalMovimientoCaja({ movimiento, onCerrar, onGuardado }
         overflow: "hidden",
       }}>
         {/* HEADER */}
-        <div style={{
+        <div className={estilos.modalEncabezado} style={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          padding: "20px 28px",
           borderBottom: "0.5px solid var(--color-borde)",
         }}>
           <h2 style={{
@@ -160,7 +160,7 @@ export default function ModalMovimientoCaja({ movimiento, onCerrar, onGuardado }
         </div>
 
         {/* BODY */}
-        <div style={{ padding: "24px 28px", display: "flex", flexDirection: "column", gap: "16px" }}>
+        <div className={estilos.modalSeccion} style={{ display: "flex", flexDirection: "column", gap: "16px", minHeight: 0, overflowY: "auto" }}>
           <div>
             <label style={estiloLabel}>Tipo *</label>
             <select value={tipo} onChange={(e) => setTipo(e.target.value)} style={estiloInput}>
@@ -180,7 +180,7 @@ export default function ModalMovimientoCaja({ movimiento, onCerrar, onGuardado }
             </div>
           )}
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px" }}>
             <div>
               <label style={estiloLabel}>Monto *</label>
               <input
@@ -217,7 +217,7 @@ export default function ModalMovimientoCaja({ movimiento, onCerrar, onGuardado }
         </div>
 
         {/* FOOTER */}
-        <div style={{ padding: "16px 28px", borderTop: "0.5px solid var(--color-borde)", display: "flex", flexDirection: "column", gap: "10px" }}>
+        <div className={estilos.modalPie} style={{ borderTop: "0.5px solid var(--color-borde)", display: "flex", flexDirection: "column", gap: "10px" }}>
           {error && (
             <p style={{
               fontSize: "11px",

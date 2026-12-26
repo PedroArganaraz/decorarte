@@ -1,0 +1,160 @@
+/* Layout responsive de ventas. Se usan media queries en lugar de useTamanioPantalla
+   porque los estilos inline que difieren entre servidor y cliente no se corrigen al hidratar. */
+
+.pagina {
+  min-height: 100vh;
+  padding: 32px;
+  background-color: var(--color-fondo);
+}
+
+.encabezadoPagina {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.formulario {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px;
+  align-items: start;
+}
+
+.columnaProductos {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.tarjeta {
+  padding: 24px;
+  background-color: var(--color-card);
+  border: 0.5px solid var(--color-borde);
+}
+
+/* Fila de producto en el carrito */
+.itemCarrito {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 0.5px solid var(--color-borde);
+}
+
+.itemNombre {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Modales */
+.modal {
+  max-height: 90vh;
+  max-height: 90dvh;
+}
+
+.modalEncabezado {
+  padding: 20px 28px;
+}
+
+.modalCuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.modalSeccion {
+  padding: 24px 28px;
+}
+
+.modalSeccionProductos {
+  border-right: 0.5px solid var(--color-borde);
+}
+
+.modalPie {
+  padding: 16px 28px;
+}
+
+/* Historial */
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 1023px) {
+  .formulario {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .pagina {
+    padding: 16px;
+  }
+
+  .encabezadoPagina {
+    margin-bottom: 20px;
+  }
+
+  .formulario,
+  .columnaProductos {
+    gap: 16px;
+  }
+
+  .tarjeta {
+    padding: 16px;
+  }
+
+  /* Primera línea: imagen, nombre y eliminar. Segunda: cantidad y subtotal. */
+  .itemCarrito {
+    flex-wrap: wrap;
+  }
+
+  .itemNombre {
+    flex-basis: calc(100% - 100px);
+  }
+
+  .itemCantidad {
+    order: 1;
+  }
+
+  .itemSubtotal {
+    order: 1;
+    margin-left: auto;
+  }
+
+  .modalCuerpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .modalEncabezado {
+    padding: 14px 16px;
+  }
+
+  .modalSeccion {
+    padding: 16px;
+  }
+
+  .modalSeccionProductos {
+    border-right: none;
+    border-bottom: 0.5px solid var(--color-borde);
+  }
+
+  .modalPie {
+    padding: 12px 16px;
+  }
+
+  .paginacionTexto {
+    order: -1;
+    width: 100%;
+    text-align: center;
+  }
+}

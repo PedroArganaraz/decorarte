@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useRef, useEffect } from "react"
 import { ESTADO_COLORES } from "./HistorialVentas"
+import estilos from "./ventas.module.css"
 
 interface ProductoBuscado {
   id: string
@@ -335,7 +336,7 @@ export default function ModalEditarVenta({ venta, onCerrar, onGuardada }: Props)
       />
 
       {/* MODAL */}
-      <div style={{
+      <div className={estilos.modal} style={{
         position: "fixed",
         top: "50%",
         left: "50%",
@@ -344,17 +345,15 @@ export default function ModalEditarVenta({ venta, onCerrar, onGuardada }: Props)
         backgroundColor: "var(--color-card)",
         border: "0.5px solid var(--color-borde)",
         width: "min(920px, 95vw)",
-        maxHeight: "90vh",
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
       }}>
         {/* HEADER */}
-        <div style={{
+        <div className={estilos.modalEncabezado} style={{
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          padding: "20px 28px",
           borderBottom: "0.5px solid var(--color-borde)",
           flexShrink: 0,
         }}>
@@ -385,18 +384,9 @@ export default function ModalEditarVenta({ venta, onCerrar, onGuardada }: Props)
         </div>
 
         {/* BODY */}
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 320px",
-          gap: "0",
-          flex: 1,
-          minHeight: 0,
-          overflowY: "auto",
-        }}>
+        <div className={estilos.modalCuerpo}>
           {/* COLUMNA IZQUIERDA: búsqueda + carrito */}
-          <div style={{
-            padding: "24px 28px",
-            borderRight: "0.5px solid var(--color-borde)",
+          <div className={`${estilos.modalSeccion} ${estilos.modalSeccionProductos}`} style={{
             display: "flex",
             flexDirection: "column",
             gap: "20px",
@@ -500,21 +490,14 @@ export default function ModalEditarVenta({ venta, onCerrar, onGuardada }: Props)
               ) : (
                 <>
                   {carrito.map((item) => (
-                    <div key={item.productoId} style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "10px",
-                      paddingBottom: "12px",
-                      marginBottom: "12px",
-                      borderBottom: "0.5px solid var(--color-borde)",
-                    }}>
+                    <div key={item.productoId} className={estilos.itemCarrito}>
                       {item.imagen ? (
                         <img src={item.imagen} alt={item.nombre} style={{ width: "40px", height: "40px", objectFit: "cover", flexShrink: 0, backgroundColor: "var(--color-superficie)" }} />
                       ) : (
                         <div style={{ width: "40px", height: "40px", backgroundColor: "var(--color-superficie)", flexShrink: 0 }} />
                       )}
 
-                      <div style={{ flex: 1 }}>
+                      <div className={estilos.itemNombre}>
                         <p style={{ fontSize: "13px", fontFamily: "'Cormorant Garamond', serif", color: "var(--color-texto)", margin: 0 }}>
                           {item.nombre}
                         </p>
@@ -523,7 +506,7 @@ export default function ModalEditarVenta({ venta, onCerrar, onGuardada }: Props)
                         </p>
                       </div>
 
-                      <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                      <div className={estilos.itemCantidad} style={{ display: "flex", alignItems: "center", gap: "4px" }}>
                         <button
                           onClick={() => cambiarCantidad(item.productoId, -1)}
                           style={{ width: "26px", height: "26px", border: "0.5px solid var(--color-borde)", backgroundColor: "transparent", cursor: "pointer", fontSize: "14px", color: "var(--color-texto)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'Jost', sans-serif" }}
@@ -538,7 +521,7 @@ export default function ModalEditarVenta({ venta, onCerrar, onGuardada }: Props)
                         >+</button>
                       </div>
 
-                      <div style={{ minWidth: "64px", textAlign: "right", fontSize: "13px", fontFamily: "'Cormorant Garamond', serif", color: "var(--color-texto)" }}>
+                      <div className={estilos.itemSubtotal} style={{ minWidth: "64px", textAlign: "right", fontSize: "13px", fontFamily: "'Cormorant Garamond', serif", color: "var(--color-texto)" }}>
                         ${(item.precio * item.cantidad).toLocaleString("es-AR")}
                       </div>
 
@@ -563,8 +546,7 @@ export default function ModalEditarVenta({ venta, onCerrar, onGuardada }: Props)
           </div>
 
           {/* COLUMNA DERECHA: datos de la venta */}
-          <div style={{
-            padding: "24px 28px",
+          <div className={estilos.modalSeccion} style={{
             display: "flex",
             flexDirection: "column",
             gap: "18px",
@@ -703,6 +685,7 @@ export default function ModalEditarVenta({ venta, onCerrar, onGuardada }: Props)
                     type="text"
                     inputMode="decimal"
                     autoComplete="off"
+                    className="campo-grande"
                     value={montoRecibidoFocused ? montoRecibido : (montoRecibido === "" || isNaN(Number(montoRecibido)) ? montoRecibido : Number(montoRecibido).toLocaleString("es-AR"))}
                     onChange={(e) => setMontoRecibido(e.target.value)}
                     onFocus={(e) => { setMontoRecibidoFocused(true); e.target.select() }}
@@ -745,9 +728,8 @@ export default function ModalEditarVenta({ venta, onCerrar, onGuardada }: Props)
         </div>
 
         {/* FOOTER */}
-        <div style={{
+        <div className={estilos.modalPie} style={{
           borderTop: "0.5px solid var(--color-borde)",
-          padding: "16px 28px",
           display: "flex",
           flexDirection: "column",
           gap: "10px",

@@ -67,6 +67,16 @@ select option:hover {
   color: var(--color-texto);
 }
 
+/* iOS hace zoom solo al enfocar campos con letra menor a 16px. El !important pisa los
+   tamaños inline; .campo-grande deja afuera a los que ya son más grandes. */
+@media (max-width: 767px) {
+  input:not(.campo-grande),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 @keyframes skeleton-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.5; }

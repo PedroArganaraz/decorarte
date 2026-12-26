@@ -1,17 +1,22 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useSyncExternalStore } from "react"
+
+// El servidor no conoce el ancho real. React usa este valor también en la primera pasada
+// del cliente, para que la hidratación coincida, y enseguida vuelve a renderizar con el real.
+const ANCHO_SERVIDOR = 1200
+
+function suscribir(alCambiar: () => void) {
+  window.addEventListener("resize", alCambiar)
+  return () => window.removeEventListener("resize", alCambiar)
+}
 
 export function useTamanioPantalla() {
-  const [ancho, setAncho] = useState(
-    typeof window !== "undefined" ? window.innerWidth : 1200
+  const ancho = useSyncExternalStore(
+    suscribir,
+    () => window.innerWidth,
+    () => ANCHO_SERVIDOR
   )
-
-  useEffect(() => {
-    const manejarCambio = () => setAncho(window.innerWidth)
-    window.addEventListener("resize", manejarCambio)
-    return () => window.removeEventListener("resize", manejarCambio)
-  }, [])
 
   return {
     esMobile: ancho < 768,

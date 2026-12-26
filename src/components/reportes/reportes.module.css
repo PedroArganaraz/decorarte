@@ -1,0 +1,11 @@
+.pagina {
+  min-height: 100vh;
+  padding: 32px;
+  background-color: var(--color-fondo);
+}
+
+@media (max-width: 767px) {
+  .pagina {
+    padding: 16px;
+  }
+}

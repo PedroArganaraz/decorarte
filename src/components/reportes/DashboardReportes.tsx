@@ -218,6 +218,47 @@ function EtiquetaTorta({ cx, cy, midAngle, innerRadius, outerRadius, percent }: 
   )
 }
 
+// Versión mobile de una fila de "Cobros pendientes"
+function TarjetaCobro({ venta }: { venta: VentaPendiente }) {
+  const pagado = venta.montoRecibido ?? 0
+  const debe = venta.total - pagado
+  const esParcial = venta.estado === "PAGO_PARCIAL"
+  const colorEstado = esParcial ? "#D97706" : "var(--color-texto)"
+  const montos = [
+    { label: "Total",  valor: fmt(venta.total),                    color: "var(--color-texto)" },
+    { label: "Pagado", valor: pagado > 0 ? fmt(pagado) : "—",      color: pagado > 0 ? "#D97706" : "var(--color-texto-muted)" },
+    { label: "Debe",   valor: fmt(debe > 0 ? debe : venta.total),  color: "var(--color-acento)" },
+  ]
+  return (
+    <div style={{ backgroundColor: "var(--color-card)", border: "0.5px solid var(--color-borde)", padding: "14px 16px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", marginBottom: "8px" }}>
+        <span style={{ fontSize: "11px", fontFamily: "'Jost', sans-serif", color: "var(--color-texto-muted)" }}>
+          {new Date(venta.fecha).toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric" })}
+        </span>
+        <span style={{ fontSize: "9px", fontFamily: "'Jost', sans-serif", fontWeight: 500, letterSpacing: "0.1em", textTransform: "uppercase", padding: "3px 8px", border: `0.5px solid ${colorEstado}`, color: colorEstado, whiteSpace: "nowrap" }}>
+          {esParcial ? "Pago parcial" : "Pendiente"}
+        </span>
+      </div>
+      {venta.cliente && (
+        <p style={{ fontSize: "15px", fontFamily: "'Cormorant Garamond', serif", color: "var(--color-texto)", margin: "0 0 4px", overflowWrap: "anywhere" }}>
+          {venta.cliente}
+        </p>
+      )}
+      <p style={{ fontSize: "12px", fontFamily: "'Jost', sans-serif", color: "var(--color-texto-muted)", margin: "0 0 10px", overflowWrap: "anywhere" }}>
+        {venta.items.map((i) => `${i.nombre}${i.cantidad > 1 ? ` ×${i.cantidad}` : ""}`).join(", ")}
+      </p>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "8px", borderTop: "0.5px solid var(--color-borde)", paddingTop: "10px" }}>
+        {montos.map(({ label, valor, color }) => (
+          <div key={label}>
+            <span style={{ ...estiloLabel, fontSize: "9px", marginBottom: "2px" }}>{label}</span>
+            <span style={{ fontSize: "15px", fontFamily: "'Cormorant Garamond', serif", color }}>{valor}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export default function DashboardReportes() {
   const { esMobile } = useTamanioPantalla()
   const [mes, setMes] = useState(HOY.getMonth())
@@ -430,7 +471,7 @@ export default function DashboardReportes() {
       ) : datos ? (
         <>
           {/* 6 CARDS MÉTRICAS */}
-          <div style={{ display: "grid", gridTemplateColumns: esMobile ? "repeat(2, 1fr)" : "repeat(6, 1fr)", gap: "12px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: esMobile ? "repeat(2, minmax(0, 1fr))" : "repeat(6, 1fr)", gap: "12px" }}>
             {[
               { label: "Ventas brutas",     valor: datos.ventas.ingresosBrutos },
               { label: "Costo mercadería",  valor: datos.ventas.costoMercaderia },
@@ -444,7 +485,7 @@ export default function DashboardReportes() {
                 <div key={label} style={{
                   backgroundColor: "var(--color-card)",
                   border: "0.5px solid var(--color-borde)",
-                  padding: "16px 20px",
+                  padding: esMobile ? "14px" : "16px 20px",
                 }}>
                   <p style={{
                     fontSize: "9px",
@@ -459,7 +500,7 @@ export default function DashboardReportes() {
                   </p>
                   <p style={{
                     fontFamily: "'Cormorant Garamond', serif",
-                    fontSize: "24px",
+                    fontSize: esMobile ? "20px" : "24px",
                     fontWeight: 400,
                     color: negativo ? "var(--color-acento)" : "var(--color-texto)",
                     margin: 0,
@@ -487,6 +528,10 @@ export default function DashboardReportes() {
                 <p style={{ fontSize: "13px", fontFamily: "'Jost', sans-serif", color: "var(--color-texto-sutil)", margin: 0 }}>
                   No hay cobros pendientes.
                 </p>
+              </div>
+            ) : esMobile ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                {cobrosPendientes.map((v) => <TarjetaCobro key={v.id} venta={v} />)}
               </div>
             ) : (
               <div style={{ backgroundColor: "var(--color-card)", border: "0.5px solid var(--color-borde)", overflowX: "auto" }}>
@@ -590,7 +635,7 @@ export default function DashboardReportes() {
                 <h2 style={estiloTituloSeccion}>Caja</h2>
 
                 {/* Cards de saldo por método */}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "12px" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "12px", marginBottom: "12px" }}>
                   {[
                     { label: "Saldo efectivo",       valor: datos.saldoEfectivo },
                     { label: "Saldo transferencia",  valor: datos.saldoTransferencia },
@@ -600,7 +645,7 @@ export default function DashboardReportes() {
                       <div key={label} style={{
                         backgroundColor: "var(--color-card)",
                         border: "0.5px solid var(--color-borde)",
-                        padding: "16px 20px",
+                        padding: esMobile ? "14px" : "16px 20px",
                       }}>
                         <p style={{
                           fontSize: "9px",
@@ -615,7 +660,7 @@ export default function DashboardReportes() {
                         </p>
                         <p style={{
                           fontFamily: "'Cormorant Garamond', serif",
-                          fontSize: "24px",
+                          fontSize: esMobile ? "20px" : "24px",
                           fontWeight: 400,
                           color: negativo ? "var(--color-acento)" : "var(--color-texto)",
                           margin: 0,
@@ -864,7 +909,7 @@ export default function DashboardReportes() {
                             dataKey="nombreCorto"
                             axisLine={false}
                             tickLine={false}
-                            width={160}
+                            width={esMobile ? 116 : 160}
                             tick={{ fontFamily: "'Jost', sans-serif", fontSize: 11, fill: "var(--color-texto-muted)" }}
                           />
                           <Tooltip content={<TooltipTopProductos />} cursor={{ fill: "var(--color-superficie)" }} />
@@ -936,57 +981,80 @@ export default function DashboardReportes() {
                     </p>
                   ) : (
                     <>
-                      <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                        <thead>
-                          <tr style={{ borderBottom: "0.5px solid var(--color-borde)" }}>
-                            {["Producto 1", "Producto 2", "Veces comprados juntos"].map((col) => (
-                              <th key={col} style={{
-                                padding: "10px 16px",
-                                textAlign: col === "Veces comprados juntos" ? "right" : "left",
-                                fontSize: "9px",
-                                fontWeight: 500,
-                                letterSpacing: "0.12em",
-                                textTransform: "uppercase",
-                                color: "var(--color-texto-muted)",
-                                fontFamily: "'Jost', sans-serif",
-                              }}>
-                                {col}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {visibles.map((combo, idx) => (
-                            <tr key={idx} style={{ borderBottom: "0.5px solid var(--color-superficie)" }}>
-                              <td style={{
-                                padding: "11px 16px",
-                                fontSize: "13px",
-                                fontFamily: "'Cormorant Garamond', serif",
-                                color: "var(--color-texto)",
-                              }}>
-                                {combo.producto1.nombre}
-                              </td>
-                              <td style={{
-                                padding: "11px 16px",
-                                fontSize: "13px",
-                                fontFamily: "'Cormorant Garamond', serif",
-                                color: "var(--color-texto)",
-                              }}>
-                                {combo.producto2.nombre}
-                              </td>
-                              <td style={{
-                                padding: "11px 16px",
-                                textAlign: "right",
-                                fontSize: "13px",
-                                fontFamily: "'Jost', sans-serif",
-                                color: "var(--color-texto-muted)",
-                              }}>
-                                {combo.veces} {combo.veces === 1 ? "vez" : "veces"}
-                              </td>
+                      {esMobile ? (
+                        visibles.map((combo, idx) => (
+                          <div key={idx} style={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: "16px",
+                            padding: "12px 16px",
+                            borderBottom: "0.5px solid var(--color-superficie)",
+                          }}>
+                            <div style={{ minWidth: 0, fontSize: "14px", fontFamily: "'Cormorant Garamond', serif", color: "var(--color-texto)", overflowWrap: "anywhere" }}>
+                              <p style={{ margin: 0 }}>{combo.producto1.nombre}</p>
+                              <p style={{ margin: "2px 0 0" }}>
+                                <span style={{ color: "var(--color-texto-muted)" }}>+ </span>{combo.producto2.nombre}
+                              </p>
+                            </div>
+                            <span style={{ flexShrink: 0, fontSize: "12px", fontFamily: "'Jost', sans-serif", color: "var(--color-texto-muted)", whiteSpace: "nowrap" }}>
+                              {combo.veces} {combo.veces === 1 ? "vez" : "veces"}
+                            </span>
+                          </div>
+                        ))
+                      ) : (
+                        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                          <thead>
+                            <tr style={{ borderBottom: "0.5px solid var(--color-borde)" }}>
+                              {["Producto 1", "Producto 2", "Veces comprados juntos"].map((col) => (
+                                <th key={col} style={{
+                                  padding: "10px 16px",
+                                  textAlign: col === "Veces comprados juntos" ? "right" : "left",
+                                  fontSize: "9px",
+                                  fontWeight: 500,
+                                  letterSpacing: "0.12em",
+                                  textTransform: "uppercase",
+                                  color: "var(--color-texto-muted)",
+                                  fontFamily: "'Jost', sans-serif",
+                                }}>
+                                  {col}
+                                </th>
+                              ))}
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                          </thead>
+                          <tbody>
+                            {visibles.map((combo, idx) => (
+                              <tr key={idx} style={{ borderBottom: "0.5px solid var(--color-superficie)" }}>
+                                <td style={{
+                                  padding: "11px 16px",
+                                  fontSize: "13px",
+                                  fontFamily: "'Cormorant Garamond', serif",
+                                  color: "var(--color-texto)",
+                                }}>
+                                  {combo.producto1.nombre}
+                                </td>
+                                <td style={{
+                                  padding: "11px 16px",
+                                  fontSize: "13px",
+                                  fontFamily: "'Cormorant Garamond', serif",
+                                  color: "var(--color-texto)",
+                                }}>
+                                  {combo.producto2.nombre}
+                                </td>
+                                <td style={{
+                                  padding: "11px 16px",
+                                  textAlign: "right",
+                                  fontSize: "13px",
+                                  fontFamily: "'Jost', sans-serif",
+                                  color: "var(--color-texto-muted)",
+                                }}>
+                                  {combo.veces} {combo.veces === 1 ? "vez" : "veces"}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      )}
                       {combinaciones.length > 5 && (
                         <div style={{
                           borderTop: "0.5px solid var(--color-borde)",

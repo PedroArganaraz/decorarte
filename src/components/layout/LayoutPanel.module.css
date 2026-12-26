@@ -1,0 +1,71 @@
+/* Media queries en lugar de useTamanioPantalla: así el HTML del servidor ya se ve bien
+   en mobile y no parpadea la versión desktop al cargar. */
+
+.contenedor {
+  display: flex;
+  min-height: 100vh;
+  background-color: var(--color-superficie);
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
+  width: 220px;
+  height: 100vh;
+  overflow: hidden;
+  transition: width 0.25s ease;
+}
+
+.sidebarColapsado {
+  width: 60px;
+}
+
+.contenido {
+  flex: 1;
+  min-width: 0;
+  padding: 32px;
+  background-color: var(--color-superficie);
+}
+
+.overlay,
+.botonMenu {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .sidebar {
+    position: fixed;
+    left: -220px;
+    z-index: 50;
+    width: 220px;
+    transition: left 0.25s ease;
+  }
+
+  .sidebarAbierto {
+    left: 0;
+  }
+
+  .contenido {
+    padding: 16px;
+  }
+
+  .overlay {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background-color: rgba(44, 44, 42, 0.4);
+  }
+
+  .botonMenu {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 4px;
+    margin-bottom: 20px;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+  }
+}

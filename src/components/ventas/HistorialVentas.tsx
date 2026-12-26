@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react"
 import ModalEditarVenta, { type VentaParaEditar } from "./ModalEditarVenta"
 import ModalMovimientoCaja, { type MovimientoCaja, TIPO_LABELS } from "./ModalMovimientoCaja"
+import estilos from "./ventas.module.css"
 import { useTamanioPantalla } from "@/hooks/useTamanioPantalla"
 import { SkeletonCard, SkeletonTable, SkeletonCardMobile } from "@/components/ui/skeleton"
 
@@ -135,6 +136,96 @@ function metodoMovLabel(tipo: string, metodoPago: string | null): string {
   if (tipo === "EF_A_TRANS" || tipo === "TRANS_A_EF") return "—"
   if (!metodoPago) return tipo === "VUELTO" ? "Efectivo" : "—"
   return metodoPago === "EFECTIVO" ? "Efectivo" : metodoPago === "TRANSFERENCIA" ? "Transferencia" : metodoPago
+}
+
+const estiloBotonTarjeta: React.CSSProperties = {
+  padding: "8px 14px",
+  fontSize: "10px",
+  fontFamily: "'Jost', sans-serif",
+  letterSpacing: "0.1em",
+  textTransform: "uppercase",
+  borderRadius: 0,
+  cursor: "pointer",
+  border: "0.5px solid var(--color-borde)",
+  backgroundColor: "transparent",
+  color: "var(--color-texto-muted)",
+}
+
+const estiloDatoTarjeta: React.CSSProperties = {
+  fontSize: "11px",
+  fontFamily: "'Jost', sans-serif",
+  color: "var(--color-texto-muted)",
+}
+
+interface PropsAccionesTarjeta {
+  confirmando: boolean
+  procesando: boolean
+  pregunta: string
+  textoAccion: string
+  textoProcesando: string
+  estiloSecundario?: React.CSSProperties
+  onEditar: () => void
+  onPedirConfirmacion: () => void
+  onConfirmar: () => void
+  onCancelar: () => void
+}
+
+function AccionesTarjeta({
+  confirmando, procesando, pregunta, textoAccion, textoProcesando, estiloSecundario,
+  onEditar, onPedirConfirmacion, onConfirmar, onCancelar,
+}: PropsAccionesTarjeta) {
+  return (
+    <div style={{ borderTop: "0.5px solid var(--color-borde)", paddingTop: "10px" }}>
+      {confirmando && (
+        <p style={{ ...estiloDatoTarjeta, color: "var(--color-acento)", margin: "0 0 8px" }}>{pregunta}</p>
+      )}
+      <div style={{ display: "flex", gap: "8px" }}>
+        {confirmando ? (
+          <>
+            <button onClick={onConfirmar} disabled={procesando} style={{ ...estiloBotonTarjeta, border: "0.5px solid var(--color-acento)", color: "var(--color-acento)", opacity: procesando ? 0.4 : 1 }}>
+              {procesando ? textoProcesando : "Confirmar"}
+            </button>
+            <button onClick={onCancelar} disabled={procesando} style={{ ...estiloBotonTarjeta, ...estiloSecundario, opacity: procesando ? 0.4 : 1 }}>Cancelar</button>
+          </>
+        ) : (
+          <>
+            <button onClick={onEditar} style={{ ...estiloBotonTarjeta, border: "0.5px solid var(--color-texto)", color: "var(--color-texto)" }}>Editar</button>
+            <button onClick={onPedirConfirmacion} style={{ ...estiloBotonTarjeta, ...estiloSecundario }}>{textoAccion}</button>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
+type AccionesVenta = Pick<PropsAccionesTarjeta, "confirmando" | "procesando" | "onEditar" | "onPedirConfirmacion" | "onConfirmar" | "onCancelar">
+
+function TarjetaVenta({ venta, ...acciones }: { venta: Venta } & AccionesVenta) {
+  return (
+    <div style={{ backgroundColor: acciones.confirmando ? "var(--color-superficie)" : "var(--color-card)", border: "0.5px solid var(--color-borde)", padding: "14px 16px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px", marginBottom: "6px" }}>
+        <span style={estiloDatoTarjeta}>{formatFecha(venta.fecha)}</span>
+        <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "18px", color: "var(--color-texto)", whiteSpace: "nowrap" }}>${sumarVenta(venta).toLocaleString("es-AR")}</span>
+      </div>
+      <div style={{ marginBottom: "6px" }}>
+        {venta.items.map((i) => (
+          <p key={i.id} style={{ fontSize: "13px", fontFamily: "'Cormorant Garamond', serif", color: "var(--color-texto)", margin: 0, overflowWrap: "anywhere" }}>
+            {i.cantidad}× {i.producto.nombre}
+          </p>
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: "4px 10px", flexWrap: "wrap", marginBottom: "10px" }}>
+        {venta.cliente && <span style={estiloDatoTarjeta}>{venta.cliente}</span>}
+        <span style={estiloDatoTarjeta}>
+          {venta.metodoPago === "EFECTIVO" ? "Efectivo" : venta.metodoPago === "TRANSFERENCIA" ? "Transferencia" : venta.metodoPago === "EFECTIVO_Y_TRANSFERENCIA" ? "Efectivo + Transf." : "—"}
+        </span>
+        <span style={{ ...estiloDatoTarjeta, color: ESTADO_COLORES[venta.estado] ?? "var(--color-texto)", fontWeight: venta.estado === "PENDIENTE" ? 600 : undefined }}>
+          {ESTADO_LABELS[venta.estado] ?? venta.estado}{venta.esRegalo && venta.estado !== "REGALO" && " · regalo"}
+        </span>
+      </div>
+      <AccionesTarjeta {...acciones} pregunta="¿Anular? Se restaura el stock." textoAccion="Anular" textoProcesando="Anulando..." />
+    </div>
+  )
 }
 
 export default function HistorialVentas() {
@@ -315,12 +406,27 @@ export default function HistorialVentas() {
 
         {cargandoPendientes ? (
           <div style={{ padding: "20px 16px" }}>
-            <SkeletonTable cols={[50, 30, 70, 30, 35, 20, 0]} filas={2} />
+            {esMobile ? <SkeletonCardMobile /> : <SkeletonTable cols={[50, 30, 70, 30, 35, 20, 0]} filas={2} />}
           </div>
         ) : pendientes.length === 0 ? (
           <p style={{ padding: "24px 20px", fontSize: "12px", fontFamily: "'Jost', sans-serif", color: "var(--color-texto-sutil)", margin: 0, letterSpacing: "0.04em" }}>
             No hay pedidos pendientes.
           </p>
+        ) : esMobile ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "8px" }}>
+            {pendientes.map((venta) => (
+              <TarjetaVenta
+                key={venta.id}
+                venta={venta}
+                confirmando={anulandoPendiente === venta.id}
+                procesando={procesandoPendiente === venta.id}
+                onEditar={() => setEditandoVenta(venta)}
+                onPedirConfirmacion={() => setAnulandoPendiente(venta.id)}
+                onConfirmar={() => ejecutarAnularPendiente(venta.id)}
+                onCancelar={() => setAnulandoPendiente(null)}
+              />
+            ))}
+          </div>
         ) : (
           <div style={{ overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -490,7 +596,7 @@ export default function HistorialVentas() {
       {/* TOTALES */}
       <div style={{
         display: "grid",
-        gridTemplateColumns: esMobile ? "repeat(2, 1fr)" : "repeat(4, 1fr)",
+        gridTemplateColumns: esMobile ? "repeat(2, minmax(0, 1fr))" : "repeat(4, 1fr)",
         gap: "12px",
       }}>
         {cargando ? (
@@ -505,7 +611,7 @@ export default function HistorialVentas() {
             <div key={label} style={{
               backgroundColor: "var(--color-card)",
               border: "0.5px solid var(--color-borde)",
-              padding: "16px 20px",
+              padding: esMobile ? "14px" : "16px 20px",
             }}>
               <p style={{
                 fontSize: "9px",
@@ -520,7 +626,7 @@ export default function HistorialVentas() {
               </p>
               <p style={{
                 fontFamily: "'Cormorant Garamond', serif",
-                fontSize: "24px",
+                fontSize: esMobile ? "20px" : "24px",
                 fontWeight: 400,
                 color: "var(--color-texto)",
                 margin: 0,
@@ -558,48 +664,18 @@ export default function HistorialVentas() {
         <p style={{ padding: "40px 0", textAlign: "center", fontSize: "13px", fontFamily: "'Jost', sans-serif", color: "var(--color-texto-sutil)", margin: 0 }}>No hay ventas en este período.</p>
       ) : esMobile ? (
         <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-          {ventasFiltradas.map((venta) => {
-            const esConfirmando = anulando === venta.id
-            const esProcesando = procesando === venta.id
-            const total = sumarVenta(venta)
-            const resumenItems = venta.items.map((i) => `${i.cantidad}× ${i.producto.nombre}`).join(", ")
-            const estadoLabel = ESTADO_LABELS[venta.estado] ?? venta.estado
-            const estiloBoton: React.CSSProperties = { padding: "6px 14px", fontSize: "10px", fontFamily: "'Jost', sans-serif", letterSpacing: "0.1em", textTransform: "uppercase", borderRadius: 0, cursor: "pointer", border: "0.5px solid var(--color-borde)", backgroundColor: "transparent", color: "var(--color-texto-muted)" }
-            return (
-              <div key={venta.id} style={{ backgroundColor: esConfirmando ? "var(--color-superficie)" : "var(--color-card)", border: "0.5px solid var(--color-borde)", padding: "14px 16px" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "6px" }}>
-                  <span style={{ fontSize: "11px", fontFamily: "'Jost', sans-serif", color: "var(--color-texto-muted)" }}>{formatFecha(venta.fecha)}</span>
-                  <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "18px", color: "var(--color-texto)" }}>${total.toLocaleString("es-AR")}</span>
-                </div>
-                <p style={{ fontSize: "13px", fontFamily: "'Cormorant Garamond', serif", color: "var(--color-texto)", margin: "0 0 6px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={resumenItems}>{resumenItems}</p>
-                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "10px" }}>
-                  {venta.cliente && <span style={{ fontSize: "11px", fontFamily: "'Jost', sans-serif", color: "var(--color-texto-muted)" }}>{venta.cliente}</span>}
-                  <span style={{ fontSize: "10px", fontFamily: "'Jost', sans-serif", color: "var(--color-texto-muted)", letterSpacing: "0.06em" }}>
-                    {venta.metodoPago === "EFECTIVO" ? "Efectivo" : venta.metodoPago === "TRANSFERENCIA" ? "Transferencia" : venta.metodoPago === "EFECTIVO_Y_TRANSFERENCIA" ? "Efectivo + Transf." : "—"}
-                  </span>
-                  <span style={{ fontSize: "10px", fontFamily: "'Jost', sans-serif", letterSpacing: "0.06em", color: venta.estado === "PENDIENTE" ? "var(--color-acento)" : "var(--color-texto-muted)" }}>
-                    {estadoLabel}{venta.esRegalo && venta.estado !== "REGALO" && " · regalo"}
-                  </span>
-                </div>
-                {esConfirmando ? (
-                  <div style={{ borderTop: "0.5px solid var(--color-superficie)", paddingTop: "10px" }}>
-                    <p style={{ fontSize: "11px", fontFamily: "'Jost', sans-serif", color: "var(--color-acento)", margin: "0 0 8px" }}>¿Anular? Se restaura el stock.</p>
-                    <div style={{ display: "flex", gap: "8px" }}>
-                      <button onClick={() => ejecutarAnular(venta.id)} disabled={esProcesando} style={{ ...estiloBoton, border: "0.5px solid var(--color-acento)", color: "var(--color-acento)", opacity: esProcesando ? 0.4 : 1 }}>
-                        {esProcesando ? "Anulando..." : "Confirmar"}
-                      </button>
-                      <button onClick={() => setAnulando(null)} disabled={esProcesando} style={{ ...estiloBoton, opacity: esProcesando ? 0.4 : 1 }}>Cancelar</button>
-                    </div>
-                  </div>
-                ) : (
-                  <div style={{ display: "flex", gap: "8px", borderTop: "0.5px solid var(--color-superficie)", paddingTop: "10px" }}>
-                    <button onClick={() => setEditandoVenta(venta)} style={{ ...estiloBoton, border: "0.5px solid var(--color-texto)", color: "var(--color-texto)" }}>Editar</button>
-                    <button onClick={() => { setErrorAnular(null); setAnulando(venta.id) }} style={estiloBoton}>Anular</button>
-                  </div>
-                )}
-              </div>
-            )
-          })}
+          {ventasFiltradas.map((venta) => (
+            <TarjetaVenta
+              key={venta.id}
+              venta={venta}
+              confirmando={anulando === venta.id}
+              procesando={procesando === venta.id}
+              onEditar={() => setEditandoVenta(venta)}
+              onPedirConfirmacion={() => { setErrorAnular(null); setAnulando(venta.id) }}
+              onConfirmar={() => ejecutarAnular(venta.id)}
+              onCancelar={() => setAnulando(null)}
+            />
+          ))}
         </div>
       ) : (
         <div style={{ backgroundColor: "var(--color-card)", border: "0.5px solid var(--color-borde)", overflowX: "auto" }}>
@@ -681,13 +757,13 @@ export default function HistorialVentas() {
 
       {/* PAGINACIÓN VENTAS */}
       {!cargando && !errorCarga && totalVentas > 0 && (
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "12px" }}>
+        <div className={estilos.paginacion}>
           {pagina <= 1 ? (
             <span style={estiloBtnPaginacionDeshabilitado}>← Anterior</span>
           ) : (
             <button onClick={() => setPagina((p) => p - 1)} style={estiloBtnPaginacion}>← Anterior</button>
           )}
-          <span style={{ fontSize: "11px", fontFamily: "'Jost', sans-serif", color: "var(--color-texto-muted)", letterSpacing: "0.06em" }}>
+          <span className={estilos.paginacionTexto} style={{ fontSize: "11px", fontFamily: "'Jost', sans-serif", color: "var(--color-texto-muted)", letterSpacing: "0.06em" }}>
             Página {pagina} de {totalPaginasVentas}
             <span style={{ color: "var(--color-texto-sutil)", marginLeft: "8px" }}>({totalVentas} {totalVentas === 1 ? "venta" : "ventas"})</span>
           </span>
@@ -701,7 +777,7 @@ export default function HistorialVentas() {
 
       {/* MOVIMIENTOS DE CAJA */}
       <div style={{ marginTop: "8px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginBottom: "12px" }}>
           <h2 style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "20px", fontWeight: 400, letterSpacing: "0.04em", color: "var(--color-texto)", margin: 0 }}>
             Movimientos de caja
           </h2>
@@ -720,9 +796,44 @@ export default function HistorialVentas() {
         )}
 
         {cargandoMov ? (
-          <SkeletonTable cols={[45, 30, 65, 25, 0]} filas={3} />
+          esMobile ? <SkeletonCardMobile /> : <SkeletonTable cols={[45, 30, 65, 25, 0]} filas={3} />
         ) : movimientos.length === 0 ? (
           <p style={{ padding: "24px 0", textAlign: "center", fontSize: "13px", fontFamily: "'Jost', sans-serif", color: "var(--color-texto-sutil)", margin: 0 }}>No hay movimientos en este período.</p>
+        ) : esMobile ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+            {movimientos.map((mov) => {
+              const esEliminando = eliminandoMov === mov.id
+              const metodo = metodoMovLabel(mov.tipo, mov.metodoPago)
+              return (
+                <div key={mov.id} style={{ backgroundColor: esEliminando ? "var(--color-superficie)" : mov.tipo === "INGRESO" ? "#c8e6c9" : "var(--color-card)", border: "0.5px solid var(--color-borde)", padding: "14px 16px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "12px", marginBottom: "6px" }}>
+                    <span style={{ ...estiloDatoTarjeta, color: "var(--color-texto)" }}>{new Date(mov.fecha).toLocaleDateString("es-AR", { day: "numeric", month: "short", year: "numeric" })}</span>
+                    <span style={{ fontFamily: "'Cormorant Garamond', serif", fontSize: "18px", color: "var(--color-texto)", whiteSpace: "nowrap" }}>${Number(mov.monto).toLocaleString("es-AR")}</span>
+                  </div>
+                  <p style={{ ...estiloDatoTarjeta, color: "var(--color-texto)", margin: "0 0 4px" }}>
+                    {TIPO_LABELS[mov.tipo] ?? mov.tipo}{metodo !== "—" && ` · ${metodo}`}
+                  </p>
+                  {mov.descripcion && (
+                    <p style={{ ...estiloDatoTarjeta, color: "var(--color-texto)", margin: 0, overflowWrap: "anywhere" }}>{mov.descripcion}</p>
+                  )}
+                  <div style={{ marginTop: "10px" }}>
+                    <AccionesTarjeta
+                      confirmando={esEliminando}
+                      procesando={procesandoMov === mov.id}
+                      pregunta="¿Eliminar?"
+                      textoAccion="Eliminar"
+                      textoProcesando="Eliminando..."
+                      estiloSecundario={{ border: "0.5px solid var(--color-texto)", color: "var(--color-texto)" }}
+                      onEditar={() => { setEditandoMov(mov); setModalMovAbierto(true) }}
+                      onPedirConfirmacion={() => { setErrorMov(null); setEliminandoMov(mov.id) }}
+                      onConfirmar={() => ejecutarEliminarMov(mov.id)}
+                      onCancelar={() => setEliminandoMov(null)}
+                    />
+                  </div>
+                </div>
+              )
+            })}
+          </div>
         ) : (
           <div style={{ backgroundColor: "var(--color-card)", border: "0.5px solid var(--color-borde)", overflowX: "auto" }}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -775,13 +886,13 @@ export default function HistorialVentas() {
 
         {/* PAGINACIÓN MOVIMIENTOS */}
         {!cargandoMov && totalMov > 0 && (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "12px", marginTop: "12px" }}>
+          <div className={estilos.paginacion} style={{ marginTop: "12px" }}>
             {paginaMov <= 1 ? (
               <span style={estiloBtnPaginacionDeshabilitado}>← Anterior</span>
             ) : (
               <button onClick={() => setPaginaMov((p) => p - 1)} style={estiloBtnPaginacion}>← Anterior</button>
             )}
-            <span style={{ fontSize: "11px", fontFamily: "'Jost', sans-serif", color: "var(--color-texto-muted)", letterSpacing: "0.06em" }}>
+            <span className={estilos.paginacionTexto} style={{ fontSize: "11px", fontFamily: "'Jost', sans-serif", color: "var(--color-texto-muted)", letterSpacing: "0.06em" }}>
               Página {paginaMov} de {totalPaginasMov}
               <span style={{ color: "var(--color-texto-sutil)", marginLeft: "8px" }}>({totalMov} {totalMov === 1 ? "movimiento" : "movimientos"})</span>
             </span>
