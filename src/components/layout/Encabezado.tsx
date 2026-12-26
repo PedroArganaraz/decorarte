@@ -4,10 +4,27 @@ import Link from "next/link"
 import { useState, useEffect } from "react"
 import IconoCarrito from "@/components/carrito/IconoCarrito"
 import { crearClienteNavegador } from "@/lib/supabase/cliente"
+import type { CategoriaConMateriales } from "@/lib/categorias"
 
-export default function Encabezado() {
+const estiloItemMenu: React.CSSProperties = {
+  fontSize: "13px",
+  fontWeight: 400,
+  letterSpacing: "0.1em",
+  textTransform: "uppercase",
+  textDecoration: "none",
+  color: "var(--color-texto)",
+  padding: "14px 8px",
+  display: "block",
+}
+
+interface Props {
+  categorias: CategoriaConMateriales[]
+}
+
+export default function Encabezado({ categorias }: Props) {
   const [esMobile, setEsMobile] = useState(false)
   const [menuAbierto, setMenuAbierto] = useState(false)
+  const [categoriaAbierta, setCategoriaAbierta] = useState<string | null>(null)
   const [tieneSesion, setTieneSesion] = useState(false)
 
   useEffect(() => {
@@ -23,6 +40,11 @@ export default function Encabezado() {
       setTieneSesion(!!data.session)
     })
   }, [])
+
+  function cerrarMenu() {
+    setMenuAbierto(false)
+    setCategoriaAbierta(null)
+  }
 
   return (
     <header style={{
@@ -42,7 +64,7 @@ export default function Encabezado() {
         {/* IZQUIERDA */}
         {esMobile ? (
           <button
-            onClick={() => setMenuAbierto(!menuAbierto)}
+            onClick={() => (menuAbierto ? cerrarMenu() : setMenuAbierto(true))}
             style={{
               backgroundColor: "transparent",
               border: "none",
@@ -55,6 +77,7 @@ export default function Encabezado() {
               alignItems: "flex-start",
             }}
             aria-label="Menú"
+            aria-expanded={menuAbierto}
           >
             <span style={{
               display: "block",
@@ -131,20 +154,82 @@ export default function Encabezado() {
           flexDirection: "column",
           gap: "0",
           backgroundColor: "var(--color-fondo)",
+          maxHeight: "calc(100dvh - 57px)",
+          overflowY: "auto",
         }}>
+          <Link href="/catalogo" onClick={cerrarMenu} style={estiloItemMenu}>
+            Todos
+          </Link>
+
+          {categorias.map((cat) => {
+            const abierta = categoriaAbierta === cat.id
+
+            return (
+              <div key={cat.id}>
+                <div style={{ display: "flex", alignItems: "stretch" }}>
+                  <Link
+                    href={`/catalogo?categoria=${cat.slug}`}
+                    onClick={cerrarMenu}
+                    style={{ ...estiloItemMenu, flex: 1 }}
+                  >
+                    {cat.nombre}
+                  </Link>
+                  {cat.materiales.length > 0 && (
+                    <button
+                      onClick={() => setCategoriaAbierta(abierta ? null : cat.id)}
+                      aria-label={`Ver materiales de ${cat.nombre}`}
+                      aria-expanded={abierta}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        cursor: "pointer",
+                        padding: "0 16px",
+                        display: "flex",
+                        alignItems: "center",
+                        color: "var(--color-texto)",
+                      }}
+                    >
+                      <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        style={{
+                          opacity: 0.45,
+                          transform: abierta ? "rotate(180deg)" : "rotate(0deg)",
+                          transition: "transform 0.2s ease",
+                        }}
+                      >
+                        <polyline points="6 9 12 15 18 9" />
+                      </svg>
+                    </button>
+                  )}
+                </div>
+
+                {abierta && cat.materiales.map((mat) => (
+                  <Link
+                    key={mat.id}
+                    href={`/catalogo?categoria=${cat.slug}&material=${encodeURIComponent(mat.nombre)}`}
+                    onClick={cerrarMenu}
+                    style={{ ...estiloItemMenu, fontSize: "12px", padding: "12px 8px 12px 24px" }}
+                  >
+                    {mat.nombre}
+                  </Link>
+                ))}
+              </div>
+            )
+          })}
+
           <Link
             href={tieneSesion ? "/panel" : "/auth/login"}
-            onClick={() => setMenuAbierto(false)}
+            onClick={cerrarMenu}
             style={{
-              fontSize: "13px",
-              fontWeight: 400,
-              letterSpacing: "0.1em",
-              textTransform: "uppercase",
-              textDecoration: "none",
+              ...estiloItemMenu,
               color: "var(--color-texto-muted)",
-              padding: "14px 8px",
-              display: "block",
               marginTop: "8px",
+              flexShrink: 0,
             }}
           >
             {tieneSesion ? "Panel" : "Vendedoras"}
